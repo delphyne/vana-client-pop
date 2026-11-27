@@ -12,6 +12,8 @@
 - The API is vana-client's: `../vana-client/docs/modding/reference/` (our fork, delphyne/vana-client; upstream
   lenonk/vana-client). The Wide Scan packet offsets are the client's own: `crates/vana-client/src/client/net.rs`
   (0x0F4 to 0x0F6) and `client/widescan.rs`. Settings are read-only from Lua (`settings.get`).
+- `lib/ability_ranges.lua` is generated: `tools/make-ranges.py [job_abilities.lua]` reads Windower's resources
+  (default: the Lumoria prefix's `Windower4/res`). Rerun it instead of editing the table.
 - The Windower addon `../pop` is the model for behaviour and its messages; the README lists where the port differs.
   The sibling ports `../vana-client-randommount` and `../vana-client-ahbuddy` share this layout: keep the Makefile,
   `tools/` and `test/run.lua` in step.

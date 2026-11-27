@@ -6,7 +6,8 @@ local T = require("test.t")
 local P = require("test.packets")
 
 local SPELLS = { [23] = { name = "Dia", range = 12 } }
-local ABILITIES = { [547] = { name = "Provoke", kind = 1 } }
+-- Provoke has a range code in lib/ability_ranges.lua; "Stand Still" (made up) has none.
+local ABILITIES = { [547] = { name = "Provoke", kind = 1 }, [548] = { name = "Stand Still", kind = 1 } }
 local DEFAULTS = {
   scan_delay = 5, status_delay = 1, timeout = 5, track = true, target = "Off", claim = "", claim_range = -1,
   claim_delay = 5, loop = true, alert = true, countdown = true, countdown_warn = 15, countdown_alert = 5, timer = true,
@@ -381,10 +382,10 @@ return {
     end
   end,
   ["a claim that cannot work says why when the search starts"] = function()
-    local c = client({ settings = { target = "Exact", claim = "Provoke" } })
+    local c = client({ settings = { target = "Exact", claim = "Stand Still" } })
     c.run("0x00f8")
     c.seconds(5)
-    assert(has(c.take(), "[pop] Provoke has no known range and claim_range is -1; claiming disabled."))
+    assert(has(c.take(), "[pop] Stand Still has no known range and claim_range is -1; claiming disabled."))
   end,
   ["the addon's setting words show the setting"] = function()
     local c = client()

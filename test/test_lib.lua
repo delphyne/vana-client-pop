@@ -65,28 +65,38 @@ return {
     local dia = { kind = "spell", id = 23, name = "Dia", range = 12 }
     T.equal({ claim.reach(-1, dia) }, { 12 * 1.666667, "ability" })
     T.equal({ claim.reach(4, dia) }, { 4, "claim_range" })
-    T.equal(claim.reach(-1, { kind = "ability", name = "Provoke" }), nil)
+    T.equal(claim.reach(-1, { kind = "ability", name = "Stand Still" }), nil)
     T.equal(claim.reach_text(-1, dia), "20.0 yalms plus model sizes (ability's own range)")
-    T.equal(claim.reach_text(-1, { name = "Provoke" }), "unknown; set claim_range")
+    T.equal(claim.reach_text(-1, { name = "Stand Still" }), "unknown; set claim_range")
+  end,
+  ["claim: the ability ranges are the game's codes"] = function()
+    T.equal({ claim.ABILITY_RANGES.provoke, claim.ABILITY_RANGES["box step"], claim.ABILITY_RANGES.jump }, { 11, 2, 7 })
+    for name, code in pairs(claim.ABILITY_RANGES) do
+      assert(claim.RANGE_MULTIPLIER[code], name .. " has range code " .. code .. ", which has no multiplier")
+    end
   end,
   ["claim: the index and the settings check"] = function()
     local spells = { [23] = { name = "Dia", range = 12 } }
-    local abilities = { [547] = { name = "Provoke", kind = 1 }, [600] = { name = "Ready", kind = 9 } }
+    local abilities = { [547] = { name = "Provoke", kind = 1 }, [548] = { name = "Stand Still", kind = 1 },
+      [600] = { name = "Ready", kind = 9 } }
     local paused = 0
     local index = claim.index(function(id) return spells[id] end, function(id) return abilities[id] end,
       function() paused = paused + 1 end, 100)
     T.equal(index, {
       dia = { kind = "spell", id = 23, name = "Dia", range = 12 },
-      provoke = { kind = "ability", id = 547, name = "Provoke" },
+      provoke = { kind = "ability", id = 547, name = "Provoke", range = 11 },
+      ["stand still"] = { kind = "ability", id = 548, name = "Stand Still" },
     })
+    T.equal(claim.reach_text(-1, index.provoke), "16.0 yalms plus model sizes (ability's own range)")
     assert(paused > 0, "the read was not spread over frames")
     T.equal({ claim.resolve(index, "", "exact", -1) }, {})
     T.equal({ claim.resolve(index, "DIA", "exact", -1) }, { index.dia })
     T.equal({ claim.resolve(index, "dia", "off", -1) }, { nil, "claim is set to dia but target is off; claiming disabled." })
     T.equal({ claim.resolve(index, "cure", "exact", -1) }, { nil, 'No spell or job ability called "cure"; claiming disabled.' })
-    T.equal({ claim.resolve(index, "provoke", "exact", -1) },
-      { nil, "Provoke has no known range and claim_range is -1; claiming disabled." })
-    T.equal({ claim.resolve(index, "provoke", "exact", 4) }, { index.provoke })
+    T.equal({ claim.resolve(index, "provoke", "exact", -1) }, { index.provoke })
+    T.equal({ claim.resolve(index, "stand still", "exact", -1) },
+      { nil, "Stand Still has no known range and claim_range is -1; claiming disabled." })
+    T.equal({ claim.resolve(index, "stand still", "exact", 4) }, { index["stand still"] })
   end,
   ["clock: text, phases and beeps"] = function()
     T.equal({ clock.format(0), clock.format(75), clock.format(3725) }, { "00:00", "01:15", "1:02:05" })

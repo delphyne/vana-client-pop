@@ -2,6 +2,10 @@
 -- test/ runs it outside the client; init.lua hands in res.spell and res.ability.
 local M = {}
 
+-- Job abilities' range codes by lower-case name, from Windower's resources (tools/make-ranges.py): the game's
+-- ability records as vana-client reads them carry no range.
+M.ABILITY_RANGES = require("lib.ability_ranges")
+
 -- Yalms per unit of a spell's range code, as measured in game for the DistancePlus addon (the Windower addon's
 -- table). An action reaches code * multiplier yalms plus both model sizes. Code 12 is the usual spell range, about
 -- 20 yalms; 2 to 4 are melee-ish. Self-targeted actions carry 0 and are not in the table.
@@ -18,7 +22,6 @@ M.ABILITIES = { 512, 1023 }
 M.JOB_ABILITY = 1
 
 -- An action's own reach in yalms before model sizes, or nil when its range code is missing or not in the table.
--- The game's ability records carry no range, so only spells have one.
 function M.action_reach(action)
   local code = action and action.range
   local multiplier = code and M.RANGE_MULTIPLIER[code]
@@ -65,7 +68,8 @@ function M.index(spell, ability, pause, every)
   for id = M.ABILITIES[1], M.ABILITIES[2] do
     local a = ability(id)
     if a and a.kind == M.JOB_ABILITY and a.name and a.name ~= "" then
-      out[a.name:lower()] = out[a.name:lower()] or { kind = "ability", id = id, name = a.name }
+      out[a.name:lower()] = out[a.name:lower()] or
+        { kind = "ability", id = id, name = a.name, range = M.ABILITY_RANGES[a.name:lower()] }
     end
     step()
   end
