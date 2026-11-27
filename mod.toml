@@ -1,0 +1,123 @@
+name = "Pop"
+version = "0.1.0"
+description = "Watches for a monster to spawn with Wide Scan, chimes the moment it appears, and tracks it until it dies."
+authors = ["delphyne"]
+# packets.read: the Wide Scan list and the tracked mob's position come only in the server's packets (0x0F4 to 0x0F6);
+#   nothing is changed or sent with packets.
+# automation: the scans, the tracking, and the optional targeting and claiming run on timers, not on your input.
+permissions = ["packets.read", "automation"]
+
+[settings.scan_delay]
+type = "int"
+default = 5
+min = 1
+max = 60
+step = 1
+label = "Scan Delay"
+help = "Seconds between Wide Scans while searching, and before a looped search starts again."
+
+[settings.status_delay]
+type = "number"
+default = 1
+values = [0.5, 1, 2, 3, 5, 10]
+options = ["0.5 s", "1 s", "2 s", "3 s", "5 s", "10 s"]
+label = "Status Delay"
+help = "Seconds between checks of a found mob: its report and targeting while tracked, and the rescans that wait for it to die or despawn."
+
+[settings.timeout]
+type = "int"
+default = 5
+min = 1
+max = 30
+step = 1
+label = "Scan Timeout"
+help = "How long to wait for the server to finish a Wide Scan list before the search ends with an error."
+
+[settings.track]
+type = "bool"
+default = true
+label = "Track"
+help = "Wide Scan track the found mob and report its distance, HP and claim when they change. Off: only announce the find, then rescan until it is gone."
+
+[settings.target]
+type = "enum"
+options = ["Off", "Exact", "Command"]
+default = "Off"
+label = "Target"
+help = "Put your cursor on the mob once it is in range. Exact targets that entity; Command sends /target <name>. Claim needs this on."
+
+[settings.claim]
+type = "string"
+default = ""
+label = "Claim"
+help = "A spell or job ability to use on the targeted mob while it is unclaimed, such as Dia or Provoke. Empty or off: no claiming."
+
+[settings.claim_range]
+type = "int"
+default = -1
+min = -1
+max = 50
+step = 1
+label = "Claim Range"
+help = "Yalms (before model sizes) to try the claim from. -1 uses the spell's own range; job abilities have none in the game files, so set one for them."
+
+[settings.claim_delay]
+type = "int"
+default = 5
+min = 1
+max = 30
+step = 1
+label = "Claim Delay"
+help = "Seconds to wait after a claim attempt before trying again."
+
+[settings.loop]
+type = "bool"
+default = true
+label = "Loop"
+help = "After the found mob dies or despawns, search again for the same targets."
+
+[settings.alert]
+type = "bool"
+default = true
+label = "Chime on a Find"
+help = "Play the chime when a target is found."
+
+[settings.countdown]
+type = "bool"
+default = true
+label = "Countdown Beeps"
+help = "Beep once a second in the last seconds before an expected pop (//pop <targets> <seconds>)."
+
+[settings.countdown_warn]
+type = "int"
+default = 15
+min = 1
+max = 120
+step = 1
+label = "Warn At"
+help = "Seconds before an expected pop at which the timer turns yellow."
+
+[settings.countdown_alert]
+type = "int"
+default = 5
+min = 1
+max = 60
+step = 1
+label = "Alert At"
+help = "Seconds before an expected pop at which the timer turns orange and starts beeping."
+
+[settings.timer]
+type = "bool"
+default = true
+label = "Timer"
+help = "Show the on-screen timer during a search. Drag it to move it; //pop timer reset puts it back."
+
+[commands.pop]
+help = "Searches with Wide Scan for the targets, in order: a 0x-prefixed index, a name, or a wildcard name."
+args = "<target> [<target> ...] [<seconds>]"
+forms = [
+  { args = "stop", help = "Stops searching, tracking, targeting and the timer. Zoning does the same." },
+  { args = "timer reset", help = "Puts the timer back, centred a third of the way down the screen." },
+  { args = "<setting>", help = "Shows a setting: scan_delay, status_delay, timeout, track, target, claim, claim_range, claim_delay, loop, alert, countdown, timer." },
+  { args = "help", help = "Lists the commands." },
+]
